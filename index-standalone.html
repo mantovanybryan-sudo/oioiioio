@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leilões Online - Sistema Completo de Leilões de Veículos</title>
+  
+  <!-- Fontes Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================
+       VARIÁVEIS E CONFIGURAÇÕES CSS
+       ========================================== */
+    :root {
+      --cor-primaria: #0a0a0a;
+      --cor-secundaria: #d4af37;
+      --cor-branca: #ffffff;
+      --cor-texto: #e0e0e0;
+      --cor-fundo-leilao: #1a1a1a;
+      --cor-borda: #3d3d3d;
+      --gold-400: #d4af37;
+      --gold-300: #e6c56d;
+    }
+
+    /* ==========================================
+       RESET E BASE
+       ========================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--cor-primaria);
+      color: var(--cor-branca);
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* ==========================================
+       VARIÁVEIS DE API (CONFIGURÁVEL)
+       ========================================== */
+    const API_BASE = 'http://localhost:3000/api';
+
+    /* ==========================================
+       ANIMAÇÕES
+       ========================================== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .animate-fade-in { animation: fadeInUp 0.6s ease-out forwards; }
+    .animate-slide-in { animation: slideIn 0.4s ease-out forwards; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+
+    /* ==========================================
+       LAYOUT GERAL
+       ========================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================
+       NAVEGAÇÃO
+       ========================================== */
+    nav {
+      background: rgba(10, 10, 10, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--cor-borda);
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      padding: 1rem 0;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--cor-secundaria);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .logo span {
+      color: var(--cor-branca);
+    }
+
+    .nav-links {
+      display: none; /* Mobile first - oculto por padrão */
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: var(--cor-texto);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--cor-secundaria);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-primary {
+      background: var(--cor-secundaria);
+      color: var(--cor-primaria);
+    }
+
+    .btn-primary:hover {
+      background: #e6c56d;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--cor-branca);
+      border: 1px solid var(--cor-secundaria);
+    }
+
+    .btn-secondary:hover {
+      background: var(--cor-secundaria);
+      color: var(--cor-primaria);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: #ff4d4d;
+      border: 1px solid #ff4d4d;
+    }
+
+    .btn-danger:hover {
+      background: #ff4d4d;
+      color: var(--cor-primaria);
+    }
+
+    /* ==========================================
+       HERO SECTION
+       ========================================== */
+    .hero {
+      padding: 180px 20px 100px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .hero-content {
+      max-width: 800px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--cor-secundaria);
+      color: var(--cor-primaria);
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+    }
+
+    .hero h1 span {
+      color: var(--cor-secundaria);
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--cor-texto);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .hero-buttons .btn {
+      margin: 0 10px;
+    }
+
+    /* ==========================================
+       SEÇÕES
+       ========================================== */
+    section {
+      padding: 80px 0;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      color: var(--cor-secundaria);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--cor-borda);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .section-subtitle {
+      color: var(--cor-texto);
+      font-size: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    /* ==========================================
+       CARDS DE VEÍCULOS
+       ========================================== */
+    .vehicles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .vehicle-card {
+      background: var(--cor-fundo-leilao);
+      border: 1px solid var(--cor-borda);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      height: 100%;
+    }
+
+    .vehicle-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .vehicle-card.img-wrapper {
+      height: 200px;
+      background: var(--cor-borda);
+      overflow: hidden;
+    }
+
+    .vehicle-card.img-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .vehicle-card .card-body {
+      padding: 1.5rem;
+    }
+
+    .vehicle-card h3 {
+      font-size: 1.1rem;
+      color: var(--cor-secundaria);
+      margin-bottom: 0.5rem;
+    }
+
+    .vehicle-card p {
+      font-size: 0.85rem;
+      color: var(--cor-texto);
+      margin-bottom: 0.3rem;
+    }
+
+    .vehicle-card .price {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--cor-secundaria);
+      margin: 1rem 0;
+      display: inline-block;
+    }
+
+    .vehicle-card .category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cor-texto);
+      margin-top: 0.5rem;
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      background: var(--cor-borda);
+      border-radius: 4px;
+    }
+
+    /* ==========================================
+       CARDS DE LEILÕES
+       ========================================== */
+    .auctions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .auction-card {
+      background: var(--cor-fundo-leilao);
+      border: 1px solid var(--cor-borda);
+      border-radius: 8px;
+      padding: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+
+    .auction-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .auction-card h3 {
+      color: var(--cor-secundaria);
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .auction-card p {
+      color: var(--cor-texto);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .auction-card .current-bid {
+      color: var(--cor-secundaria);
+      font-weight: bold;
+      font-size: 1.2rem;
+      margin: 0.5rem 0;
+    }
+
+    .auction-card .min-bid {
+      color: var(--cor-texto);
+      font-size: 0.8rem;
+    }
+
+    .auction-card .deadline {
+      color: var(--cor-texto);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================
+       FORMS
+       ========================================== */
+    .form-section {
+      background: var(--cor-fundo-leilao);
+      border: 1px solid var(--cor-borda);
+      border-radius: 8px;
+      padding: 2rem;
+      margin: 2rem 0;
+    }
+
+    .form-section h2 {
+      color: var(--cor-secundaria);
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      margin: 0.5rem 0;
+      background: var(--cor-primaria);
+      border: 1px solid var(--cor-borda);
+      border-radius: 4px;
+      color: var(--cor-branca);
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.3s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--cor-secundaria);
+    }
+
+    .input-field::placeholder {
+      color: var(--cor-texto);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    /* ==========================================
+       MODAIS
+       ========================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--cor-fundo-leilao);
+      border: 1px solid var(--cor-borda);
+      border-radius: 8px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 400px;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .modal h2 {
+      color: var(--cor-secundaria);
+      margin-bottom: 1.5rem;
+      text-align: center;
+      font-size: 1.5rem;
+    }
+
+    .modal .input-field {
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .modal .form-actions {
+      justify-content: flex-end;
+    }
+
+    .modal .btn {
+      padding: 0.8rem 1.5rem;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      color: var(--cor-texto);
+      font-size: 1.5rem;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    /* ==========================================
+       NOTIFICAÇÕES
+       ========================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cor-secundaria);
+      color: var(--cor-primaria);
+      padding: 0.8rem 1.5rem;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* ==========================================
+      RESPONSIVO
+      ========================================== */
+    @media (min-width: 768px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: 4.5rem;
+    }
+
+    .vehicles-grid {
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+     NAVEGAÇÃO
+     ========================================== -->
+   <nav>
+     <div class="container nav-container">
+       <a href="#" class="logo">
+         <span>LEILÕES</span><span> ONLINE</span>
+       </a>
+       
+       <ul class="nav-links">
+         <li><a href="#vehicles">Veículos</a></li>
+         <li><a href="#auctions">Leilões</a></li>
+         <li><a href="#dashboard">Painel</a></li>
+       </ul>
+       
+       <div class="nav-actions">
+         <button id="loginBtn" class="btn btn-secondary">Login</button>
+         <button id="registerBtn" class="btn btn-primary">Cadastro</button>
+       </div>
+     </div>
+   </nav>
+
+  <!-- ==========================================
+     HERO SECTION
+     ========================================== -->
+   <section class="hero">
+     <div class="container hero-content">
+       <div class="hero-tag">Bem-vindo ao Leilões Online</div>
+       <h1>Leilões de<br>Veículos</h1>
+       <p>Transparência, segurança e oportunidades únicas. Lance em tempo real e descubra veículos incríveis com preços justos.</p>
+       
+       <div class="hero-buttons">
+         <button class="btn btn-primary" onclick="openLoginModal()">Fazer Login</button>
+         <button class="btn btn-secondary" onclick="openRegisterModal()">Cadastro Rápido</button>
+       </div>
+     </div>
+   </section>
+
+  <!-- ==========================================
+     VEÍCULOS DISPONÍVEIS
+     ========================================== -->
+   <section id="vehicles" class="bg-gray-900/80">
+     <div class="container">
+       <div class="text-center mb-12 animate-fade-in">
+         <span class="text-gray-400 text-sm font-medium tracking-wider uppercase mb-4">Veículos Disponíveis</span>
+         <h2 class="text-4xl font-bold text-white">Leilão Atual</h2>
+       </div>
+       
+       <div class="vehicles-grid" id="vehiclesGrid">
+         <!-- Cards gerados por JavaScript -->
+       </div>
+     </div>
+   </section>
+
+  <!-- ==========================================
+     LEILÕOS EM ANDAMENTO
+     ========================================== -->
+   <section id="auctions" class="bg-gray-800/50">
+     <div class="container">
+       <div class="text-center mb-12 animate-fade-in">
+         <span class="text-gray-400 text-sm font-medium tracking-wider uppercase mb-4">Leilões em Andamento</span>
+         <h2 class="text-4xl font-bold text-white">Lances em Progresso</h2>
+       </div>
+       
+       <div class="auctions-grid" id="auctionsGrid">
+         <!-- Cards gerados por JavaScript -->
+       </div>
+     </div>
+   </section>
+
+  <!-- ==========================================
+     MODAL DE LOGIN
+     ========================================== -->
+   <div id="loginModal" class="modal-overlay" role="dialog" aria-modal="true">
+     <div class="modal">
+       <button class="close-modal" onclick="closeLoginModal()">&times;</button>
+       <h2>Login</h2>
+       <form id="loginForm">
+         <div>
+           <label for="loginEmail" class="block text-sm text-gray-300 mb-2">Email</label>
+           <input type="email" id="loginEmail" required class="input-field" placeholder="seu@email.com">
+         </div>
+         <div>
+           <label for="loginPassword" class="block text-sm text-gray-300 mb-2">Senha</label>
+           <input type="password" id="loginPassword" required class="input-field" placeholder="sua senha">
+         </div>
+         <div class="form-actions">
+           <button type="submit" class="btn btn-primary">Entrar</button>
+         </div>
+       </form>
+       <p class="text-center text-sm text-gray-400 mt-4">
+         Não tem conta? <a href="#" id="showRegisterLink" onclick="openRegisterModal(); return false;">Cadastre-se</a>
+       </p>
+     </div>
+   </div>
+
+  <!-- ==========================================
+     MODAL DE CADASTRO
+     ========================================== -->
+   <div id="registerModal" class="modal-overlay" role="dialog" aria-modal="true">
+     <div class="modal">
+       <button class="close-modal" onclick="closeRegisterModal()">&times;</button>
+       <h2>Cadastro</h2>
+       <form id="registerForm">
+         <div>
+           <label for="registerName" class="block text-sm text-gray-300 mb-2">Nome Completo</label>
+           <input type="text" id="registerName" required class="input-field" placeholder="Seu Nome Completo">
+         </div>
+         <div>
+           <label for="registerEmail" class="block text-sm text-gray-300 mb-2">Email</label>
+           <input type="email" id="registerEmail" required class="input-field" placeholder="seu@email.com">
+         </div>
+         <div>
+           <label for="registerPassword" class="block text-sm text-gray-300 mb-2">Senha</label>
+           <input type="password" id="registerPassword" required class="input-field" placeholder="sua senha">
+         </div>
+         <div class="form-actions">
+           <button type="submit" class="btn btn-primary">Criar Conta</button>
+         </div>
+       </form>
+       <p class="text-center text-sm text-gray-400 mt-4">
+         Já tem conta? <a href="#" id="showLoginLink" onclick="openLoginModal(); return false;">Login</a>
+       </p>
+     </div>
+   </div>
+
+  <!-- ==========================================
+     RODAPÉ
+     ========================================== -->
+   <footer class="bg-gray-900/90 border-t border-gray-800/50">
+     <div class="container">
+       <p class="text-center text-gray-400 text-sm">
+         © 2026 Leilões Online. Todos os direitos reservados.
+       </p>
+       <div class="text-center text-gray-500 text-xs mt-2">
+         <a href="#" class="hover:text-white transition-colors">Termos de Uso</a>
+         <a href="#" class="hover:text-white transition-colors">Privacidade</a>
+         <a href="#" class="hover:text-white transition-colors">Contato</a>
+       </div>
+     </div>
+   </footer>
+
+  <!-- ==========================================
+     TOAST (NOTIFICAÇÕES)
+     ========================================== -->
+   <div id="toast" class="toast" role="alert" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ==========================================
+     JAVASCRIPT
+     ========================================== -->
+  <script>
+    // ==========================================
+    // CONFIGURAÇÃO INICIAL
+    // ==========================================
+    const API_BASE = 'http://localhost:3000/api';
+    let user = null;
+    let token = null;
+
+    // Verificar sessão existente ao carregar
+    document.addEventListener('DOMContentLoaded', () => {
+      const storedUser = localStorage.getItem('user');
+      const storedToken = localStorage.getItem('token');
+      
+      if (storedUser && storedToken) {
+        user = JSON.parse(storedUser);
+        token = storedToken;
+        updateUI();
+      }
+      
+      loadVehicles();
+      loadAuctions();
+    });
+
+    // ==========================================
+    // UTILIDADES
+    // ==========================================
+    function $(selector) { return document.querySelector(selector); }
+    function $$(selectors) { return document.querySelectorAll(selectors); }
+
+    function showToast(message, type = 'info') {
+      const toast = $('#toast');
+      toast.textContent = message;
+      toast.className = `toast ${type === 'success' ? 'success' : 'error'}`;
+      toast.classList.add('show');
+      
+      setTimeout(() => toast.classList.remove('show'), 5000);
+    }
+
+    function toggleElement(id) {
+      const el = $(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    function hideElement(id) {
+      const el = $(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function showElement(id) {
+      const el = $(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    // ==========================================
+    // AUTENTICAÇÃO
+    // ==========================================
+    async function apiFetch(endpoint, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      };
+      
+      const response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers
+      });
+      
+      return {
+        status: response.status,
+        ok: response.ok,
+        data: await response.json(),
+        text: await response.text()
+      };
+    }
+
+    async function loginUser(email, password) {
+      const result = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+      
+      if (result.ok) {
+        user = result.data.user;
+        token = result.data.token;
+        localStorage.setItem('user', JSON.stringify(user));
+        localStorage.setItem('token', token);
+        closeLoginModal();
+        updateUI();
+        showToast('Login bem-sucedido!', 'success');
+      } else {
+        showToast(result.data.error || 'Login falhou', 'error');
+      }
+    }
+
+    async function registerUser(name, email, password) {
+      const result = await apiFetch('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, password })
+      });
+      
+      if (result.ok) {
+        user = result.data.user;
+        token = result.data.token;
+        localStorage.setItem('user', JSON.stringify(user));
+        localStorage.setItem('token', token);
+        closeLoginModal();
+        closeRegisterModal();
+        showToast('Cadastro bem-sucedido!', 'success');
+      } else {
+        showToast(result.data.error || 'Cadastro falhou', 'error');
+      }
+    }
+
+    function logoutUser() {
+      user = null;
+      token = null;
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      updateUI();
+      showToast('Logout realizado', 'success');
+    }
+
+    function checkAuth() {
+      if (!token) {
+        showElement('loginBtn');
+        showElement('registerBtn');
+        hideElement('userGreeting');
+        hideElement('logoutBtn');
+      } else {
+        hideElement('loginBtn');
+        hideElement('registerBtn');
+        showElement('userGreeting');
+        showElement('logoutBtn');
+      }
+    }
+
+    // ==========================================
+    // CARREGAR DADOS DO SERVIDOR
+    // ==========================================
+    async function loadVehicles() {
+      try {
+        const result = await apiFetch('/vehicles');
+        
+        if (result.ok && result.data.length > 0) {
+          displayVehicles(result.data);
+        }
+      } catch (error) {
+        console.error('Erro ao carregar veículos:', error);
+      }
+    }
+
+    function displayVehicles(vehicles) {
+      const grid = $('#vehiclesGrid');
+      if (!grid) return;
+      
+      grid.innerHTML = vehicles.map((vehicle, index) => `
+        <div class="vehicle-card animate-fade-in delay-${index % 3 + 1}">
+          <div class="img-wrapper">
+            <img src="${vehicle.image_url || 'https://via.placeholder.com/400x250/1a1a1a/8884d8?text=Veículo'}" 
+                 alt="${vehicle.name}" 
+                 loading="lazy">
+          </div>
+          <div class="card-body">
+            <h3>${vehicle.name}</h3>
+            <p>${vehicle.description || 'Sem descrição disponível'}</p>
+            <div>
+              <span class="price">R$ ${vehicle.price.toLocaleString()}</span>
+              <span class="category">${vehicle.category || 'Sem categoria'}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadAuctions() {
+      try {
+        const result = await apiFetch('/auctions');
+        
+        if (result.ok && result.data.length > 0) {
+          displayAuctions(result.data);
+        }
+      } catch (error) {
+        console.error('Erro ao carregar leilões:', error);
+      }
+    }
+
+    function displayAuctions(auctions) {
+      const grid = $('#auctionsGrid');
+      if (!grid) return;
+      
+      grid.innerHTML = auctions.map((auction, index) => {
+        const isOpen = auction.status === 'aberto';
+        const currentBid = auction.current_bid || auction.minimum_bid;
+        
+        return `
+          <div class="auction-card animate-fade-in delay-${index % 3 + 1}">
+            <div>
+              <h3>${auction.vehicle_name || 'Veículo'}</h3>
+              <p>${auction.vehicle_description || 'Sem descrição'}</p>
+            </div>
+            <div class="text-right">
+              <div class="current-bid">R$ ${currentBid.toLocaleString()}</div>
+              <div class="min-bid">Mínimo: R$ ${auction.minimum_bid.toLocaleString()}</div>
+            </div>
+            <p class="deadline">${auction.end_date ? 'Encerra em ' + formatDateRemaining(auction.end_date) : 'Data não informada'}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatDateRemaining(endDate) {
+      const end = new Date(endDate);
+      const now = new Date();
+      const diff = end - now;
+      
+      if (diff <= 0) return 'Encerrado';
+      
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      
+      if (days > 0) {
+        return `${days}d ${hours}h`;
+      } else if (hours > 0) {
+        return `${hours}h ${minutes}m`;
+      } else {
+        return `${minutes}m`;
+      }
+    }
+
+    // ==========================================
+    // EVENTOS DO MODAL
+    // ==========================================
+    function openLoginModal() {
+      $('#loginModal').classList.add('active');
+      $('#loginEmail').focus();
+    }
+
+    function closeLoginModal() {
+      $('#loginModal').classList.remove('active');
+      $('#loginForm').reset();
+    }
+
+    function openRegisterModal() {
+      $('#registerModal').classList.add('active');
+      $('#registerName').focus();
+    }
+
+    function closeRegisterModal() {
+      $('#registerModal').classList.remove('active');
+      $('#registerForm').reset();
+    }
+
+    // ==========================================
+    // ATUALIZAR UI
+    // ==========================================
+    function updateUI() {
+      if (user) {
+        showElement('userGreeting');
+        showElement('logoutBtn');
+        hideElement('loginBtn');
+        hideElement('registerBtn');
+        
+        const userName = user.name || 'Usuário';
+        $('#userGreeting').textContent = `Olá, ${userName}`;
+        showToast(`Olá, ${userName}`, 'success');
+      } else {
+        showElement('loginBtn');
+        showElement('registerBtn');
+        hideElement('userGreeting');
+        hideElement('logoutBtn');
+      }
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = $('#loginEmail').value;
+      const password = $('#loginPassword').value;
+      loginUser(email, password);
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('#registerName').value;
+      const email = $('#registerEmail').value;
+      const password = $('#registerPassword').value;
+      registerUser(name, email, password);
+    });
+
+    // Fechar modal ao clicar fora
+    window.addEventListener('click', (e) => {
+      if (e.target === $('#loginModal')) closeLoginModal();
+      if (e.target === $('#registerModal')) closeRegisterModal();
+    });
+
+    // Tecla ESC para fechar modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLoginModal();
+        closeRegisterModal();
+      }
+    });
+
+    // ==========================================
+    // INICIALIZAÇÃO
+    // ==========================================
+    checkAuth();
+  </script>
+</body>
+</html>
